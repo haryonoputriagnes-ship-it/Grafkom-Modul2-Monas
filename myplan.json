@@ -1,0 +1,18 @@
+{
+  "name": "Monumen Nasional (Monas) -- denah skematik",
+  "units": "metres",
+  "note": "Denah skematik kawasan Monas. y ke atas, satuan meter.",
+  "scale_px_per_m": 4.0,
+  "origin_m": [-5.0, -5.0],
+  "polylines": [
+    { "id": "lapangan_luar", "category": "wall", "closed": true, "points": [[0,0],[120,0],[120,120],[0,120]] },
+    { "id": "pagar_dalam", "category": "wall", "closed": true, "points": [[30,30],[90,30],[90,90],[30,90]] },
+    { "id": "cungkup", "category": "cella", "closed": true, "points": [[48,48],[72,48],[72,72],[48,72]] },
+    { "id": "pintu_masuk_utara", "category": "stair", "closed": true, "points": [[56,72],[64,72],[64,78],[56,78]] },
+    { "id": "pintu_masuk_selatan", "category": "stair", "closed": true, "points": [[56,42],[64,42],[64,48],[56,48]] },
+    { "id": "koridor_masuk", "category": "stair", "closed": false, "points": [[60,30],[60,48]] },
+    { "id": "sumbu_utara_selatan", "category": "axis", "closed": false, "points": [[60,0],[60,120]] },
+    { "id": "sumbu_barat_timur", "category": "axis", "closed": false, "points": [[0,60],[120,60]] }
+  ],
+  "silhouette": { "id": "footprint_lapangan", "category": "wall", "points": [[0,0],[120,0],[120,120],[0,120]] }
+}

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Analisis Modul 2 Grafkom &mdash; Denah Pusaka3D (Three.js)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="cvd.css" />
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 1.2rem 1rem 2rem;
+    background: var(--paper-edge);
+    font: 1.05rem/1.55 var(--hand); color: var(--ink);
+  }
+  /* selembar kertas */
+  .sheet {
+    max-width: 1260px; margin: 0 auto; padding: 1.4rem 1.6rem 1.8rem;
+    background: var(--paper); border: 1px solid #d8d6cc;
+    box-shadow: 0 1px 0 #fff inset, 0 2px 10px #0002;
+  }
+  h1 { text-align: center; font-size: 1.45rem; font-weight: 400; margin: 0 0 .1rem; }
+  .sub { text-align: center; margin: 0 0 1.1rem; font-size: .95rem; color: var(--ink-soft); }
+  h2 { font-size: 1.15rem; font-weight: 400; margin: 1.1rem 0 .35rem; }
+  h2:first-child { margin-top: 0; }
+  h2 .no { margin-right: .4rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .82em; color: var(--ink); }
+  #wrap { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: flex-start; }
+  #view { flex: 0 1 auto; max-width: 100%; }
+  /* kanvas = foto yang ditempel di kertas; latarnya tetap gelap (angka kontras A5 mengacu ke sini) */
+  canvas { display: block; max-width: 100%; height: auto; border: 2px solid var(--ink); background: #121216; }
+  .cap { font-size: .85rem; color: var(--ink-soft); margin: .3rem 0 0; }
+  #panel { flex: 1 1 280px; min-width: 280px; }
+  /* tabel bergaris tinta */
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { border: 1.5px solid var(--ink); padding: .15rem .5rem; text-align: left; }
+  th { font-weight: 400; background: transparent; border-bottom-width: 2.5px; }
+  td.num { text-align: right; white-space: nowrap; }
+  #legend td:first-child { white-space: nowrap; }
+  .low { color: var(--pen-red); }
+  .swatch { display: inline-block; width: 20px; height: 20px; border: 1.5px solid var(--ink); vertical-align: middle; }
+  .marker { display: inline-block; width: 1.2em; text-align: center; }
+  svg.pat { vertical-align: middle; background: #121216; border: 1.5px solid var(--ink); }
+  fieldset { border: 1.5px solid var(--ink); margin: .5rem 0 0; padding: .3rem .7rem .5rem; }
+  legend { padding: 0 .3rem; }
+  label { display: flex; gap: .45rem; align-items: center; margin: .15rem 0; cursor: pointer; }
+  select, button {
+    font: inherit; color: var(--ink); background: var(--paper);
+    border: 1.5px solid var(--ink); border-radius: 3px; padding: .1rem .5rem;
+  }
+  button { cursor: pointer; margin-top: .6rem; }
+  button:hover { background: #eef0fb; }
+  input[type=checkbox], input[type=radio] { accent-color: var(--ink); }
+  .info { margin: .5rem 0 0; font-size: .92rem; }
+  .info dt { float: left; clear: left; width: 8.5em; color: var(--ink-soft); }
+  .info dd { margin: 0 0 .1rem 8.5em; word-break: break-word; }
+  .hint { font-size: .85rem; color: var(--ink-soft); margin-top: .7rem; }
+  .err { color: var(--pen-red); }
+</style>
+<!-- Three.js dari CDN (jalan dari GitHub Pages). Versi dikunci. -->
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<!-- Filter simulasi defisiensi penglihatan warna (SVG). Matriks yang SAMA dengan access.mjs;
+     feColorMatrix bekerja di linearRGB (default), persis seperti perhitungan ΔE di PDF A5. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="deuteranopia" color-interpolation-filters="linearRGB">
+    <feColorMatrix type="matrix" values="
+      0.625 0.375 0 0 0
+      0.700 0.300 0 0 0
+      0.000 0.300 0.700 0 0
+      0 0 0 1 0" />
+  </filter>
+  <filter id="protanopia" color-interpolation-filters="linearRGB">
+    <feColorMatrix type="matrix" values="
+      0.567 0.433 0 0 0
+      0.558 0.442 0 0 0
+      0.000 0.242 0.758 0 0
+      0 0 0 1 0" />
+  </filter>
+</svg>
+</head>
+<body>
+<div class="sheet">
+  <h1>Analisis Modul 2 grafkom</h1>
+  <p class="sub">Denah candi Pusaka3D digambar dengan Three.js &mdash; <code>pusaka_plan.json</code> yang sama
+    dengan yang digambar rasteriser <code>raster.mjs</code>. Garis = <code>THREE.LineSegments</code>,
+    siluet = <code>ShapeGeometry</code>.</p>
+
+  <div id="wrap">
+    <div id="view">
+      <h2><span class="no">A4.</span>Pustaka vs from-scratch</h2>
+      <div id="sim"><canvas id="c" width="800" height="600"></canvas></div>
+      <p class="cap">Ekspor PPM lalu bandingkan dengan <code>out/plan_scratch.ppm</code>
+        (dibuat dengan <code>--fill</code>) lewat <code>node compare_table.mjs</code>.</p>
+    </div>
+
+    <div id="panel">
+      <h2><span class="no">A5.</span>Aksesibilitas &mdash; legenda</h2>
+      <table id="legend">
+        <thead><tr><th>kategori</th><th>pola</th><th>vs latar gelap</th><th>vs siluet</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="hint">Batas kontras 3:1 untuk elemen non-teks. Tidak ada satu latar yang memberi 3:1 untuk
+        kelima kategori (viridis mencakup seluruh rentang luminansi), maka dipakai redundansi non-warna:
+        <b>penanda</b>, <b>pola garis</b>, dan <b>siluet yang bisa dimatikan</b>.</p>
+
+      <fieldset>
+        <legend>simulasi penglihatan</legend>
+        <label><input type="radio" name="sim" value="normal" checked /> normal</label>
+        <label><input type="radio" name="sim" value="deuteranopia" /> deuteranopia</label>
+        <label><input type="radio" name="sim" value="protanopia" /> protanopia</label>
+        <label><input type="radio" name="sim" value="grayscale" /> grayscale</label>
+      </fieldset>
+      <fieldset>
+        <legend>tampilan</legend>
+        <label><input type="checkbox" id="fill" checked /> isi siluet (fill)</label>
+        <label><input type="checkbox" id="pattern" /> pola garis per kategori (non-warna)</label>
+        <label><input type="checkbox" id="merge" checked /> gabung jadi satu <code>LineSegments</code></label>
+      </fieldset>
+      <fieldset>
+        <legend>uji hipotesis A4 (muat ulang halaman)</legend>
+        <label>LINE_OFFSET (c)
+          <select id="offset"><option value="0">0</option><option value="0.5">0.5</option></select></label>
+        <label>MSAA / antialias (a)
+          <select id="aa"><option value="1">aktif</option><option value="0">mati</option></select></label>
+      </fieldset>
+      <button id="export">Export PPM</button>
+
+      <dl class="info">
+        <dt>draw call</dt><dd id="calls">&ndash;</dd>
+        <dt>LINE_OFFSET</dt><dd id="i-offset">&ndash;</dd>
+        <dt>antialias</dt><dd id="i-aa">&ndash;</dd>
+        <dt>three.js</dt><dd id="i-three">&ndash;</dd>
+        <dt>browser</dt><dd id="i-ua">&ndash;</dd>
+      </dl>
+      <p class="hint">Catat versi browser di atas, ambil tangkapan layar <b>sebelum</b> dan <b>sesudah</b>
+        mengganti simulasi deuteranopia / protanopia, lalu lampirkan pada analisis.</p>
+    </div>
+  </div>
+</div>
+<script type="module" src="viewer.mjs"></script>
+</body>
+</html>

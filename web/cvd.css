@@ -1,0 +1,16 @@
+/* Modul 2 -- tema "kertas & tinta" (meniru lembar analisis tulisan tangan) +
+ * simulasi defisiensi penglihatan warna (A5).
+ * Filter-nya sendiri adalah elemen <filter> di index.html; kelas di <body>
+ * hanya menyalakannya untuk canvas (#sim) dan kotak warna legenda (.swatch). */
+:root {
+  --paper: #fdfdfb;
+  --paper-edge: #e9e8e2;
+  --ink: #1d2a95;        /* tinta pulpen biru */
+  --ink-soft: #5560b8;
+  --pen-red: #b3261e;    /* koreksi / "(rendah)" */
+  --hand: "Patrick Hand", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+}
+
+body.sim-deuteranopia #sim, body.sim-deuteranopia .swatch { filter: url(#deuteranopia); }
+body.sim-protanopia   #sim, body.sim-protanopia   .swatch { filter: url(#protanopia); }
+body.sim-grayscale    #sim, body.sim-grayscale    .swatch { filter: grayscale(1); }

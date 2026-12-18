@@ -1,0 +1,26 @@
+{
+  "name": "grk-module2",
+  "version": "1.1.0",
+  "description": "Praktikum Grafika Komputer -- Modul 2: Rendering Pipeline & Primitif 2D (rasteriser from-scratch + viewer Three.js), selaras dengan analisis A1-A5",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node tests.mjs",
+    "pipeline": "node pipeline.mjs",
+    "plan": "node draw_plan.mjs --w 800 --h 600 --fill",
+    "skip-vertex": "node draw_plan.mjs --skip-vertex",
+    "square": "node draw_square.mjs --mode fill",
+    "bug": "node triangle_gap_bug.mjs",
+    "bench": "node bench.mjs",
+    "compare": "node compare_table.mjs",
+    "access": "node access_report.mjs",
+    "serve": "npx --yes serve ."
+  },
+  "devDependencies": {
+    "serve": ">=14.0.0",
+    "three": ">=0.160.0"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0"
+  }
+}
